@@ -24,8 +24,8 @@ def load_panel() -> pd.DataFrame:
 
 
 def evaluate(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    d = df.dropna(subset=["inflation_yoy", "fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1"]).copy().reset_index(drop=True)
-    exog_cols = ["fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1"]
+    d = df.dropna(subset=["inflation_yoy", "fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1", "mpr_change_12m_l1"]).copy().reset_index(drop=True)
+    exog_cols = ["fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1", "mpr_change_12m_l1"]
     origins = list(range(len(d) - 36, len(d) - HORIZON, 3))
     rows = []
     for fold, origin in enumerate(origins, 1):
@@ -92,8 +92,8 @@ def evaluate(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 
 def scenario_fan_chart(df: pd.DataFrame) -> dict:
-    d = df.dropna(subset=["inflation_yoy", "fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1"]).copy().reset_index(drop=True)
-    exog_cols = ["fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1"]
+    d = df.dropna(subset=["inflation_yoy", "fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1", "mpr_change_12m_l1"]).copy().reset_index(drop=True)
+    exog_cols = ["fx_yoy_l1", "brent_yoy_l1", "m2_yoy_l1", "mpr_change_12m_l1"]
     y_train = d["inflation_yoy"].astype(float)
     ex_train = d[exog_cols].astype(float)
     model = SARIMAX(y_train, exog=ex_train, order=(1, 1, 1), enforce_stationarity=False, enforce_invertibility=False)
@@ -103,9 +103,10 @@ def scenario_fan_chart(df: pd.DataFrame) -> dict:
     base_fx = float(last["fx_yoy_l1"])
     base_brent = float(last["brent_yoy_l1"])
     base_m2 = float(last["m2_yoy_l1"])
+    base_mpr = float(last["mpr_change_12m_l1"])
 
     def make_exog(fx_path):
-        return pd.DataFrame({"fx_yoy_l1": fx_path, "brent_yoy_l1": [base_brent] * HORIZON, "m2_yoy_l1": [base_m2] * HORIZON})
+        return pd.DataFrame({"fx_yoy_l1": fx_path, "brent_yoy_l1": [base_brent] * HORIZON, "m2_yoy_l1": [base_m2] * HORIZON, "mpr_change_12m_l1": [base_mpr] * HORIZON})
 
     stable = make_exog([base_fx, base_fx, base_fx])
     mild = make_exog([base_fx + 5, base_fx + 10, base_fx + 15])
@@ -209,7 +210,7 @@ def main() -> None:
         f"- Backtest folds: {summary['folds']} (rolling origins, step 3 months)",
         f"- Evaluation observations: {summary['eval_obs']}",
         f"- Baseline SARIMA MAE: {summary['baseline_sarima']['mae']:.3f} pp (RMSE {summary['baseline_sarima']['rmse']:.3f}, MAPE {summary['baseline_sarima']['mape']:.2f}%)",
-        f"- SARIMAX + FX/Brent/M2 MAE: {summary['sarimax_exog']['mae']:.3f} pp (RMSE {summary['sarimax_exog']['rmse']:.3f}, MAPE {summary['sarimax_exog']['mape']:.2f}%)",
+        f"- SARIMAX + FX/Brent/M2/MPR MAE: {summary['sarimax_exog']['mae']:.3f} pp (RMSE {summary['sarimax_exog']['rmse']:.3f}, MAPE {summary['sarimax_exog']['mape']:.2f}%)",
         f"- Scenario origin: {scen_summary['origin_date']}",
     ]
     for k, v in scen_summary["scenarios"].items():

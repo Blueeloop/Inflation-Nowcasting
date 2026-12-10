@@ -26,27 +26,30 @@ def main() -> None:
 
     m2 = pd.read_csv(DATA / "nigeria_m2_imf.csv")
     m2["date"] = pd.to_datetime(m2["period"] + "-01")
-    m2 = m2.rename(columns={"value": "m2_xdc"})[["date", "m2_xdc"]].dropna()
-    m2 = m2.sort_values("date")
+    m2 = m2.rename(columns={"value": "m2_xdc"})[["date", "m2_xdc"]].dropna().sort_values("date")
     m2["m2_yoy"] = m2["m2_xdc"].pct_change(12) * 100
 
-    df = cpi.merge(fx_m, on="date", how="left").merge(br_m, on="date", how="left").merge(m2, on="date", how="left")
+    mpr = pd.read_csv(DATA / "nigeria_mpr_imf.csv")
+    mpr["date"] = pd.to_datetime(mpr["period"] + "-01")
+    mpr = mpr.rename(columns={"value": "mpr_pct"})[["date", "mpr_pct"]].dropna().sort_values("date")
+    mpr["mpr_change_12m"] = mpr["mpr_pct"].diff(12)
+
+    df = cpi.merge(fx_m, on="date", how="left").merge(br_m, on="date", how="left").merge(m2, on="date", how="left").merge(mpr, on="date", how="left")
     df = df.sort_values("date").reset_index(drop=True)
 
-    # exogenous features (level changes / growth) - use 12m changes for stability
     df["fx_yoy"] = df["fx_ngn_usd"].pct_change(12) * 100
     df["fx_mom"] = df["fx_ngn_usd"].pct_change(1) * 100
     df["brent_yoy"] = df["brent_usd"].pct_change(12) * 100
     df["brent_mom"] = df["brent_usd"].pct_change(1) * 100
 
     # real-time availability proxy: publish lag of 1 month for exog (use lagged exog)
-    for col in ["fx_yoy", "fx_mom", "brent_yoy", "brent_mom", "m2_yoy"]:
+    for col in ["fx_yoy", "fx_mom", "brent_yoy", "brent_mom", "m2_yoy", "mpr_pct", "mpr_change_12m"]:
         df[f"{col}_l1"] = df[col].shift(1)
 
     out = DATA / "monthly_nowcasting_panel.csv"
     df.to_csv(out, index=False)
     print(f"wrote {out} rows={len(df)} range={df['date'].min().date()}..{df['date'].max().date()}")
-    print(df[["date","inflation_yoy","fx_yoy","brent_yoy","m2_yoy"]].tail().to_string())
+    print(df[["date", "inflation_yoy", "fx_yoy", "brent_yoy", "m2_yoy", "mpr_pct"]].tail().to_string())
 
 
 if __name__ == "__main__":
