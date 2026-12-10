@@ -32,6 +32,10 @@ Exogenous features are lagged YoY/12m-change transforms (`*_l1`) to respect publ
 - **Scenarios:** 3-month fan chart from 2023-10 origin under stable / mild (+15pp FX YoY) / severe (+30pp FX YoY) depreciation (50%/80% interval shown for stable path).
 - **Diagnostics:** residual ACF + Ljung-Box test (`src/diagnostics.py`).
 
+## Dashboard
+
+Open `dashboard.html` for a static summary (KPIs, backtest table, fan chart, scenarios, diagnostics).
+
 ## Results
 
 ### Backtest (3-month horizon)

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nigeria Inflation Nowcasting Dashboard</title>
+  <style>
+    :root { --bg:#f6f8f7; --card:#fff; --ink:#1f2933; --muted:#5f6c76; --line:#d9e2e2; --accent:#1f6f78; --warn:#b7791f; --bad:#c2410c; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
+    h1 { margin:0 0 6px; font-size: 30px; }
+    h2 { margin:0 0 12px; font-size: 18px; }
+    p { margin:0; }
+    .lede { color:var(--muted); max-width: 900px; margin-bottom: 18px; }
+    .note { background:#eef6f6; border:1px solid #cfe3e3; color:#244; padding:10px 12px; border-radius:10px; margin: 14px 0 20px; font-size: 14px; }
+    .grid { display:grid; gap:14px; }
+    .kpis { grid-template-columns: repeat(4, minmax(0,1fr)); margin-bottom: 18px; }
+    .two { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 18px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .kpi .label { color:var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi .meta { color:var(--muted); font-size: 13px; margin-top: 4px; }
+    table { width:100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-weight:600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+    .good { color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); }
+    .fig { width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .caption { color:var(--muted); font-size: 13px; margin-top: 8px; }
+    .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; background:#eef6f6; color:var(--accent); border:1px solid #cfe3e3; }
+    ul { margin:8px 0 0 18px; padding:0; color:var(--muted); }
+    .footer { margin-top: 18px; color:var(--muted); font-size: 13px; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .two { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="pill">Day 17 · Inflation Nowcasting</p>
+    <h1 style="margin-top:10px;">Nigeria Inflation Nowcast</h1>
+    <p class="lede">Can FX, Brent crude, money supply (M2), and the policy rate improve a 3-month-ahead headline inflation forecast? This dashboard summarizes a rolling backtest and FX-path scenarios.</p>
+    <div class="note"><strong>Data note:</strong> Built from public IMF/CBN/FRED series (IMF CPI proxy, CBN official FX, FRED Brent, IMF M2/MPR). Exogenous inputs are lagged 1 month (publication-lag proxy). M2/MPR availability limits the exogenous sample; this is an analytical demonstration, not a production nowcast.</div>
+
+    <div class="grid kpis">
+      <div class="card kpi">
+        <div class="label">Baseline SARIMA MAE</div>
+        <div class="value">0.784 pp</div>
+        <div class="meta">RMSE 1.103 · MAPE 4.21%</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">SARIMAX + exog MAE</div>
+        <div class="value">0.810 pp</div>
+        <div class="meta">FX / Brent / M2 / MPR · RMSE 1.153 · MAPE 4.35%</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Backtest design</div>
+        <div class="value">11 folds</div>
+        <div class="meta">3-month horizon · 33 eval observations · rolling origin</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Scenario origin</div>
+        <div class="value">2023-10</div>
+        <div class="meta">3-month conditional FX-path projections</div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Backtest: actual vs 1-month-ahead nowcast</h2>
+        <img class="fig" src="figures/backtest_actual_vs_pred.png" alt="Backtest actual vs predicted inflation">
+        <p class="caption">SARIMAX tracks turning points but does not deliver a consistent 1–3 month point-forecast gain over the univariate baseline on this regime-shifting sample.</p>
+      </div>
+      <div class="card">
+        <h2>Error by horizon (MAE, percentage points)</h2>
+        <table>
+          <thead><tr><th>Horizon</th><th>SARIMA baseline</th><th>SARIMAX + exog</th><th>Read</th></tr></thead>
+          <tbody>
+            <tr><td>1 month</td><td class="good">0.364</td><td>0.366</td><td class="muted">Near tie</td></tr>
+            <tr><td>2 months</td><td class="good">0.754</td><td>0.754</td><td class="muted">Tie</td></tr>
+            <tr><td>3 months</td><td class="good">1.233</td><td>1.311</td><td class="muted">Baseline better</td></tr>
+            <tr><td><strong>Overall</strong></td><td class="good"><strong>0.784</strong></td><td><strong>0.810</strong></td><td class="muted">Baseline slightly better</td></tr>
+          </tbody>
+        </table>
+        <img class="fig" src="figures/mae_by_horizon.png" alt="MAE by horizon" style="margin-top:14px;">
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>3-month fan chart (FX scenarios)</h2>
+        <img class="fig" src="figures/inflation_fan_chart.png" alt="Inflation fan chart">
+        <p class="caption">Stable path shown with 50%/80% model intervals. Scenarios are conditional illustrations, not probability forecasts.</p>
+      </div>
+      <div class="card">
+        <h2>FX-depreciation scenario outcomes (+3 months)</h2>
+        <table>
+          <thead><tr><th>Scenario</th><th>FX path assumption</th><th>Projected YoY inflation</th></tr></thead>
+          <tbody>
+            <tr><td>Stable FX</td><td class="muted">FX YoY holds near last observed</td><td class="good">28.18%</td></tr>
+            <tr><td>Mild depreciation</td><td class="muted">+15pp FX YoY over 3 months</td><td style="color:var(--warn); font-weight:600;">28.32%</td></tr>
+            <tr><td>Severe depreciation</td><td class="muted">+30pp FX YoY over 3 months</td><td style="color:var(--bad); font-weight:600;">28.45%</td></tr>
+          </tbody>
+        </table>
+        <img class="fig" src="figures/fx_scenarios.png" alt="FX scenario paths" style="margin-top:14px;">
+        <p class="caption">The model’s practical value is clearer in conditional stress paths than in unconditional point accuracy.</p>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Model diagnostics</h2>
+        <img class="fig" src="figures/residuals.png" alt="Residuals">
+        <p class="caption">In-sample SARIMAX residuals (AIC 421.6, BIC 444.2, nobs 189). Ljung-Box lag-12 p=0.006 indicates remaining autocorrelation; model is illustrative, not fully specified.</p>
+      </div>
+      <div class="card">
+        <h2>Scope &amp; limitations</h2>
+        <ul>
+          <li>IMF CPI used as public proxy (NBS is primary national source); no clean monthly petrol pump-price series included (Brent used as fuel proxy).</li>
+          <li>Exogenous sample constrained by M2 (ends 2023-09) and MPR (ends 2024-08); backtest excludes latest regime.</li>
+          <li>1-month lag used as publication-lag proxy, not true real-time vintages.</li>
+          <li>Structural breaks (FX unification, subsidy removal), short sample, linear pass-through assumption.</li>
+          <li>Residual autocorrelation remains (Ljung-Box p&lt;0.05). Scenarios are conditional illustrations, not probability forecasts.</li>
+        </ul>
+        <p class="footer">Reproduce: <code>py -3 src/fetch_data.py && py -3 src/prepare_data.py && py -3 src/validate_data.py && py -3 src/nowcast.py && py -3 src/diagnostics.py</code></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
