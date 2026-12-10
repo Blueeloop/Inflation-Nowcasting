@@ -1,0 +1,45 @@
+{
+  "baseline_sarima": {
+    "mae": 0.8335510029265624,
+    "rmse": 1.1427053959663445,
+    "mape": 4.415118714336171
+  },
+  "sarimax_exog": {
+    "mae": 0.8762780198550802,
+    "rmse": 1.174235891058349,
+    "mape": 4.640418883341013
+  },
+  "by_horizon": [
+    {
+      "horizon_months": 1,
+      "baseline_sarima_mae": 0.3461153146830442,
+      "sarimax_exog_mae": 0.3729276866750462
+    },
+    {
+      "horizon_months": 2,
+      "baseline_sarima_mae": 0.8133807655433002,
+      "sarimax_exog_mae": 0.8489282632039761
+    },
+    {
+      "horizon_months": 3,
+      "baseline_sarima_mae": 1.341156928553343,
+      "sarimax_exog_mae": 1.4069781096862182
+    }
+  ],
+  "folds": 11,
+  "eval_obs": 33,
+  "scenario": {
+    "origin_date": "2023-10-01",
+    "scenarios": {
+      "stable_fx": {
+        "end_mean": 27.59216819132511
+      },
+      "mild_depreciation": {
+        "end_mean": 27.725002589585785
+      },
+      "severe_depreciation": {
+        "end_mean": 27.857836987846458
+      }
+    }
+  }
+}
